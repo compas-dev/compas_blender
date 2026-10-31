@@ -1,17 +1,18 @@
 # type: ignore
 import io
 import os
-import compas
+import sys
 
 try:
     import bpy
+
     import compas_blender.data
 
 except ImportError:
     pass
 
 
-__version__ = "2.15.0"
+__version__ = "3.0.0.dev0"
 
 
 INSTALLABLE_PACKAGES = ["compas", "compas_blender"]
@@ -137,11 +138,11 @@ def _try_remove_bootstrapper(path):
 def _get_default_blender_executable_path(version):
     version = _check_blender_version(version)
 
-    if compas.OSX:
+    if sys.platform == "darwin":
         path = _get_default_blender_executable_path_mac(version)
-    elif compas.WINDOWS:
+    elif sys.platform == "win32":
         path = _get_default_blender_executable_path_windows(version)
-    elif compas.LINUX:
+    elif sys.platform.startswith("linux"):
         path = _get_default_blender_executable_path_linux(version)
     else:
         raise Exception("Unsupported platform.")
@@ -176,11 +177,11 @@ def _get_default_blender_executable_path_linux(version):
 def _get_default_blender_python_path(version):
     version = _check_blender_version(version)
 
-    if compas.OSX:
+    if sys.platform == "darwin":
         path = _get_default_blender_python_path_mac(version)
-    elif compas.WINDOWS:
+    elif sys.platform == "win32":
         path = _get_default_blender_python_path_windows(version)
-    elif compas.LINUX:
+    elif sys.platform.startswith("linux"):
         path = _get_default_blender_python_path_linux(version)
     else:
         raise Exception("Unsupported platform.")
@@ -217,11 +218,11 @@ def _get_default_blender_python_path_linux(version):
 def _get_default_blender_sitepackages_path(version):
     version = _check_blender_version(version)
 
-    if compas.OSX:
+    if sys.platform == "darwin":
         path = _get_default_blender_sitepackages_path_mac(version)
-    elif compas.WINDOWS:
+    elif sys.platform == "win32":
         path = _get_default_blender_sitepackages_path_windows(version)
-    elif compas.LINUX:
+    elif sys.platform.startswith("linux"):
         path = _get_default_blender_sitepackages_path_linux(version)
     else:
         raise Exception("Unsupported platform.")

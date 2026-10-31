@@ -1,5 +1,4 @@
 import bpy  # type: ignore
-
 from compas.plugins import plugin
 
 
@@ -79,22 +78,34 @@ boolean_intersection_mesh_mesh.__plugin__ = True
 
 
 def _boolean_operation(A, B, method):
-    from compas_blender.utilities import delete_object
-    from compas_blender.utilities import delete_unused_data
-    from compas_blender.utilities import draw_mesh
+    from compas_blender.conversions import vertices_and_faces_to_blender_mesh
 
-    A = draw_mesh(*A)
-    B = draw_mesh(*B)
-    boolean = A.modifiers.new(type="BOOLEAN", name=f"A {method} B")
-    boolean.object = B
-    boolean.operation = method
-    bpy.ops.object.modifier_apply({"object": A}, modifier=boolean.name)
-    graph = bpy.context.evaluated_depsgraph_get()
-    C = A.evaluated_get(graph)
-    D = bpy.data.meshes.new_from_object(C)
-    vertices = [list(vertex.co)[:] for vertex in D.vertices]
-    faces = [list(face.vertices)[:] for face in D.polygons]
-    delete_object(A)
-    delete_object(B)
-    delete_unused_data()
-    return vertices, faces
+    meshes = []
+    objects = []
+    evaluated = None
+    try:
+        for vertices, faces in (A, B):
+            mesh = vertices_and_faces_to_blender_mesh(vertices, faces, name="COMPAS Boolean")
+            meshes.append(mesh)
+            obj = bpy.data.objects.new("COMPAS Boolean", mesh)
+            objects.append(obj)
+            bpy.context.scene.collection.objects.link(obj)
+        first, second = objects
+        modifier = first.modifiers.new(type="BOOLEAN", name=method)
+        modifier.object = second
+        modifier.operation = method
+        graph = bpy.context.evaluated_depsgraph_get()
+        graph.update()
+        evaluated = first.evaluated_get(graph)
+        result = evaluated.to_mesh()
+        result.calc_loop_triangles()
+        vertices = [list(vertex.co) for vertex in result.vertices]
+        faces = [list(triangle.vertices) for triangle in result.loop_triangles]
+        return vertices, faces
+    finally:
+        if evaluated is not None:
+            evaluated.to_mesh_clear()
+        for obj in objects:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        for mesh in meshes:
+            bpy.data.meshes.remove(mesh)

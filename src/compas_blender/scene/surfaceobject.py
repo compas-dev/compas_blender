@@ -1,9 +1,9 @@
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.colors import Color
 from compas.scene import GeometryObject
+
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
@@ -31,7 +31,8 @@ class SurfaceObject(BlenderSceneObject, GeometryObject):
         name = self.geometry.name
         color = Color.coerce(color) or self.color
 
-        surface = conversions.nurbssurface_to_blender_surface(self.geometry)
+        vertices, faces = self.geometry.to_vertices_and_faces()
+        surface = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=name)
 
         obj = self.create_object(surface, name=name)
         self.update_object(obj, color=color, collection=collection)

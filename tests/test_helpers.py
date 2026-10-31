@@ -21,3 +21,17 @@ def test_read_bootstrapper(tmp_path):
     bootstrapper = tmp_path / "compas_bootstrapper.py"
     bootstrapper.write_text('ENVIRONMENT_NAME = "example"\n')
     assert compas_blender._get_bootstrapper_data(str(bootstrapper))["ENVIRONMENT_NAME"] == "example"
+
+
+def test_installer_links_do_not_remove_target(tmp_path):
+    from compas_blender._filesystem import create_symlinks
+    from compas_blender._filesystem import remove_symlinks
+
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "keep.txt").write_text("keep")
+    link = tmp_path / "link"
+    assert create_symlinks([(source, link)]) == [True]
+    assert remove_symlinks([link]) == [True]
+    assert (source / "keep.txt").read_text() == "keep"
+    assert remove_symlinks([source]) == [False]

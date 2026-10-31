@@ -2,12 +2,13 @@ from typing import Any
 from typing import List
 
 import bpy  # type: ignore
-
-import compas_blender
-import compas_blender.objects
+from compas.geometry import Frame
 from compas.geometry import Line
 from compas.geometry import Sphere
 from compas.scene import MeshObject as BaseMeshObject
+
+import compas_blender
+import compas_blender.objects
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
@@ -147,7 +148,7 @@ class MeshObject(BlenderSceneObject, BaseMeshObject):
             # obj = bpy.context.object
             # self.update_object(obj, name=name, color=color, collection=collection)  # type: ignore
 
-            sphere = Sphere(radius=self.vertexsize, point=point)
+            sphere = Sphere(radius=self.vertexsize, frame=Frame(point, [1, 0, 0], [0, 1, 0]))
             sphere.resolution_u = self.vertex_u
             sphere.resolution_v = self.vertex_v
             mesh = conversions.vertices_and_faces_to_blender_mesh(sphere.vertices, sphere.faces, name=name)

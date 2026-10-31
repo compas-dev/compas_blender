@@ -3,11 +3,11 @@ from typing import Optional
 from typing import Union
 
 import bpy  # type: ignore
-
-import compas_blender
 from compas.colors import Color
 from compas.geometry import Transformation
 from compas.scene import SceneObject
+
+import compas_blender
 from compas_blender import conversions
 
 
@@ -108,7 +108,7 @@ class BlenderSceneObject(SceneObject):
             self.set_object_color(obj, color)
 
         self.set_object_tranformation(obj, transformation)
-        self.add_object_to_collection(obj, collection)
+        self.add_object_to_collection(obj, self.collection if collection is None else collection)
 
     def add_object_to_collection(self, obj: bpy.types.Object, name: Optional[str] = None, do_unlink: Optional[bool] = True) -> bpy.types.Collection:
         """Add an object to a collection.
@@ -125,7 +125,9 @@ class BlenderSceneObject(SceneObject):
         :blender:`bpy.types.Collection`
 
         """
-        if name:
+        if isinstance(name, bpy.types.Collection):
+            collection = name
+        elif name:
             collection = self.create_collection(name)
         else:
             collection = bpy.context.scene.collection
@@ -180,7 +182,8 @@ class BlenderSceneObject(SceneObject):
 
         """
         if transformation:
-            obj.transformation = transformation
+            obj.matrix_world = conversions.transformation_to_blender(transformation)
+            return
 
         obj.matrix_world = conversions.transformation_to_blender(self.worldtransformation)
 

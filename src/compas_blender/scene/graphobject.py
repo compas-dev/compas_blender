@@ -1,12 +1,13 @@
 from typing import List
 
 import bpy  # type: ignore
-
-import compas_blender
-import compas_blender.objects
+from compas.geometry import Frame
 from compas.geometry import Line
 from compas.geometry import Sphere
 from compas.scene import GraphObject as BaseGraphObject
+
+import compas_blender
+import compas_blender.objects
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
@@ -110,7 +111,7 @@ class GraphObject(BlenderSceneObject, BaseGraphObject):
             # bpy.ops.mesh.primitive_uv_sphere_add(location=point, radius=self.nodesize, segments=self.node_u, ring_count=self.node_v)
             # obj = bpy.context.object
             # self.update_object(obj, name=name, color=color, collection=self.collection)
-            sphere = Sphere(radius=self.nodesize, point=point)
+            sphere = Sphere(radius=self.nodesize, frame=Frame(point, [1, 0, 0], [0, 1, 0]))
             sphere.resolution_u = self.node_u
             sphere.resolution_v = self.node_v
             mesh = conversions.vertices_and_faces_to_blender_mesh(sphere.vertices, sphere.faces, name=name)

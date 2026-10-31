@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compas_blender"
-version = "2.15.0"
+version = "3.0.0.dev0"
 description = "Blender integration for the COMPAS framework"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["compas>=2.15,<3"]
+dependencies = ["compas>=3.0.0.dev0,<4"]
 
 [project.optional-dependencies]
 dev = ["build", "invoke", "pytest", "ruff", "twine"]
@@ -52,3 +52,6 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
+
+[project.entry-points."compas.plugins"]
+compas_blender = "compas_blender._plugins"

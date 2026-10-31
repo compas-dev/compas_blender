@@ -3,9 +3,10 @@ import itertools
 import os
 import sys
 
-import compas._os
 import compas.plugins
+
 import compas_blender
+from compas_blender import _filesystem
 
 INSTALLED_VERSION = None
 
@@ -116,7 +117,7 @@ def install(version=None, packages=None, clean=False):
     # -------------------------
 
     symlinks = [link["link"] for link in symlinks_to_uninstall]
-    uninstall_results = compas._os.remove_symlinks(symlinks)
+    uninstall_results = _filesystem.remove_symlinks(symlinks)
 
     # Let the user know if some symlinks could not be removed.
     for uninstall_data, success in zip(symlinks_to_uninstall, uninstall_results):
@@ -134,7 +135,7 @@ def install(version=None, packages=None, clean=False):
 
     # create new symlinks and register the results
     symlinks = [(link["source_path"], link["link"]) for link in symlinks_to_install]
-    install_results = compas._os.create_symlinks(symlinks)
+    install_results = _filesystem.create_symlinks(symlinks)
 
     # set the exit code based on the installation results
     if not all(install_results):
@@ -224,7 +225,7 @@ def _run_post_execution_steps(steps_generator):
     return all_steps_succeeded
 
 
-@compas.plugins.plugin(category="install", pluggable_name="installable_blender_packages", tryfirst=True)
+@compas.plugins.plugin(category="install", pluggable_name="installable_blender_packages", priority=100)
 def default_installable_blender_packages():
     # While this list could obviously be hard-coded, I think
     # eating our own dogfood and using plugins to define this, just like

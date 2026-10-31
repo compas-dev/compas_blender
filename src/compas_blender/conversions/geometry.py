@@ -1,7 +1,6 @@
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.geometry import Cylinder
 
 # import bmesh  # type: ignore
@@ -59,8 +58,9 @@ def pointcloud_to_blender(pointcloud: Pointcloud, radius: float = 0.05, u: int =
     for point in pointcloud:
         sphere = Sphere.from_point_and_radius(point, radius)
         vs, fs = sphere.to_vertices_and_faces(u=u, v=v)
+        offset = len(vertices)
         vertices += vs
-        faces += [[f + len(vertices) for f in face] for face in fs]
+        faces += [[f + offset for f in face] for face in fs]
     mesh = bpy.data.meshes.new(name or pointcloud.name)
     mesh.from_pydata(vertices, [], faces)
     mesh.validate(verbose=False)

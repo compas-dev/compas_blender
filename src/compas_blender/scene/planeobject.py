@@ -2,11 +2,11 @@ from typing import Any
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.colors import Color
 from compas.geometry import Frame
 from compas.geometry import Line
 from compas.scene import GeometryObject
+
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
@@ -55,7 +55,7 @@ class PlaneObject(BlenderSceneObject, GeometryObject):
         objects = []
         color = Color.coerce(color) or self.color
 
-        frame = Frame.from_plane(self._item)
+        frame = Frame.from_plane(self.item)
         normal = Line(frame.to_world_coordinates([0, 0, 0]), frame.to_world_coordinates([0, 0, self.scale]))
         curve = conversions.line_to_blender_curve(normal)
         objects = [self.create_object(curve, name=self.geometry.name + ".normal")]

@@ -1,9 +1,10 @@
+from math import isfinite
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.colors import Color
 from compas.scene import GeometryObject
+
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
@@ -35,7 +36,10 @@ class CurveObject(BlenderSceneObject, GeometryObject):
         name = self.geometry.name
         color = Color.coerce(color) or self.color
         # TODO: add support for NurbsCurve
-        curve = conversions.polyline_to_blender_curve(self.geometry.to_polyline(), name=name)
+        domain = self.attributes.get("domain")
+        if domain is None and not all(isfinite(t) for t in self.geometry.domain):
+            domain = (-1.0, 1.0)
+        curve = conversions.polyline_to_blender_curve(self.geometry.to_polyline(domain=domain), name=name)
 
         obj = self.create_object(curve, name=name)
         self.update_object(obj, color=color, collection=collection)
