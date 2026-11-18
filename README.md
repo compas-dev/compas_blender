@@ -8,7 +8,7 @@ include the COMPAS 3 migration. See [HISTORY.md](HISTORY.md) for provenance and 
 
 ## Status and compatibility
 
-This checkout targets the COMPAS 3 development API and Python 3.12+.
+This checkout targets the COMPAS 3 development API and Python 3.11+ (Blender 4.2 and newer).
 Live scene regression tests have been run in Blender 5.2.3.
 See [the migration notes](docs/migration.md) for tested coverage and remaining
 limitations. Core and bindings advertise `3.0.0.dev0`; resolve their local
@@ -17,8 +17,8 @@ Grasshopper also needs `-e ../compas_rhino`. Use the coordinated development
 profiles in the sibling `compas_framework` repository when working across packages.
 
 Use an explicit scene context (`"Blender"`).
-IronPython is unsupported. Existing legacy installers are retained for historical
-host assets; use pip for Python package installation.
+IronPython is unsupported. In Blender, install COMPAS as a Blender extension;
+see [Installation](docs/installation.md) and `extensions/blender/`.
 
 ## Development installation
 

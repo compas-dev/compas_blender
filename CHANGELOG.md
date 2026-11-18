@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Distribute COMPAS for Blender 4.2+ as a Blender extension bundling `compas`,
+  `compas_blender` and their dependencies, ported from COMPAS 2.16.0. Build it with
+  `invoke build-blender-extension`; the `blender_extension` workflow attaches the
+  packages to GitHub releases.
+- Support Python 3.11 again, for Blender 4.2 LTS to 5.0.
+- Fix `compas_blender.redraw` raising `RuntimeError` when Blender runs in background mode.
+- Remove `compas_blender.install`, `compas_blender.print_python_path` and the
+  `INSTALLABLE_PACKAGES`, `SUPPORTED_VERSIONS`, `DEFAULT_VERSION` and
+  `INSTALLATION_ARGUMENTS` constants. Install COMPAS in Blender as an extension instead.
 - Migrate plugin discovery and scene drawing to the COMPAS 3 development API.
 - Add PlanarRegion and PolygonalSurface visualization and host regression tests.
 

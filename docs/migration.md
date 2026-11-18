@@ -1,6 +1,6 @@
 # COMPAS 3 migration
 
-This checkout targets Python 3.12+ and the COMPAS `remove-future` development
+This checkout targets Python 3.11+ and the COMPAS `remove-future` development
 API. The migration was tested live in Blender 5.2.3. Core and bindings now advertise `3.0.0.dev0`, so local editable installs can use
 normal dependency resolution. Install the core and binding checkouts together:
 
@@ -32,9 +32,7 @@ does not validate drawing. Run `pytest tests/test_compas3.py` inside the host's
 Python runtime with the core and binding checkouts installed.
 
 `invoke lint`, `invoke build`, `invoke docs`, and the remaining helper tests run
-outside the host. Install the `dev` and `docs` extras for tooling. Legacy installer
-filesystem tests operate only on temporary directories; no host installation
-was changed by the migration checks.
+outside the host. Install the `dev` and `docs` extras for tooling.
 
 ## Remaining limitations
 
