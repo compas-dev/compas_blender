@@ -27,7 +27,7 @@ def after_draw(drawn_objects):
     compas_blender.redraw()
 
 
-@plugin(category="booleans", requires=["bpy"])
+@plugin(category="booleans", pluggable_name="_boolean_union_mesh_mesh", requires=["bpy"])
 def boolean_union_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_blender.geometry.booleans import boolean_union_mesh_mesh as operation
@@ -35,7 +35,7 @@ def boolean_union_mesh_mesh(A, B):
     return operation(A, B)
 
 
-@plugin(category="booleans", requires=["bpy"])
+@plugin(category="booleans", pluggable_name="_boolean_difference_mesh_mesh", requires=["bpy"])
 def boolean_difference_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_blender.geometry.booleans import boolean_difference_mesh_mesh as operation
@@ -43,7 +43,7 @@ def boolean_difference_mesh_mesh(A, B):
     return operation(A, B)
 
 
-@plugin(category="booleans", requires=["bpy"])
+@plugin(category="booleans", pluggable_name="_boolean_intersection_mesh_mesh", requires=["bpy"])
 def boolean_intersection_mesh_mesh(A, B):
     """Compute a triangle-mesh boolean using the host kernel."""
     from compas_blender.geometry.booleans import boolean_intersection_mesh_mesh as operation

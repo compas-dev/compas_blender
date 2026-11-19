@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Register mesh Booleans under the current core extension points, accept NumPy buffers, and remove the stale COMPAS 2 registrations from `compas_blender.geometry`.
 - Distribute COMPAS for Blender 4.2+ as a Blender extension bundling `compas`,
   `compas_blender` and their dependencies, ported from COMPAS 2.16.0. Build it with
   `invoke build-blender-extension`; the `blender_extension` workflow attaches the

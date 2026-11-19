@@ -77,8 +77,8 @@ def test_draw_compas3_geometry(item):
 
 @pytest.mark.parametrize("operation, expected", [("union", 1.671875), ("difference", 0.671875), ("intersection", 0.328125)])
 def test_mesh_boolean_volume(operation, expected):
-    first = g.Box(1).tessellation.to_vertices_and_triangles()
-    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).tessellation.to_vertices_and_triangles()
+    first = g.Box(1).to_tessellation().to_vertices_and_triangles()
+    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).to_tessellation().to_vertices_and_triangles()
     vertices, faces = getattr(g, "boolean_" + operation + "_mesh_mesh")(A=first, B=second)
     assert all(len(face) == 3 for face in faces)
     assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(expected)
@@ -150,3 +150,14 @@ def test_core_brep_with_pip_provider():
             data = native.data
             bpy.data.objects.remove(native, do_unlink=True)
             bpy.data.meshes.remove(data)
+
+
+def test_mesh_boolean_accepts_numpy_buffers():
+    import numpy as np
+
+    first = g.Box(1).to_tessellation()
+    second = g.Box(1, frame=g.Frame([0.5, 0.25, 0.125], [1, 0, 0], [0, 1, 0])).to_tessellation()
+    A = (np.array(first.vertices, dtype=np.float32), np.array(first.triangles, dtype=np.int64))
+    B = (np.array(second.vertices, dtype=np.float32), np.array(second.triangles, dtype=np.int64))
+    vertices, faces = g.boolean_union_mesh_mesh(A, B)
+    assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(1.671875)

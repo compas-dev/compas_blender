@@ -1,8 +1,6 @@
 import bpy  # type: ignore
-from compas.plugins import plugin
 
 
-@plugin(category="booleans", requires=["bpy"])
 def boolean_union_mesh_mesh(A, B, remesh=False):
     """Compute the boolean union of two triangle meshes.
 
@@ -24,10 +22,7 @@ def boolean_union_mesh_mesh(A, B, remesh=False):
     return _boolean_operation(A, B, "UNION")
 
 
-boolean_union_mesh_mesh.__plugin__ = True
 
-
-@plugin(category="booleans", requires=["bpy"])
 def boolean_difference_mesh_mesh(A, B, remesh=False):
     """Compute the boolean difference of two triangle meshes.
 
@@ -49,10 +44,7 @@ def boolean_difference_mesh_mesh(A, B, remesh=False):
     return _boolean_operation(A, B, "DIFFERENCE")
 
 
-boolean_difference_mesh_mesh.__plugin__ = True
 
-
-@plugin(category="booleans", requires=["bpy"])
 def boolean_intersection_mesh_mesh(A, B, remesh=False):
     """Compute the boolean intersection of two triangle meshes.
 
@@ -74,8 +66,6 @@ def boolean_intersection_mesh_mesh(A, B, remesh=False):
     return _boolean_operation(A, B, "INTERSECT")
 
 
-boolean_intersection_mesh_mesh.__plugin__ = True
-
 
 def _boolean_operation(A, B, method):
     from compas_blender.conversions import vertices_and_faces_to_blender_mesh
@@ -85,6 +75,9 @@ def _boolean_operation(A, B, method):
     evaluated = None
     try:
         for vertices, faces in (A, B):
+            # The buffers may be NumPy arrays; Blender expects Python numbers.
+            vertices = [[float(value) for value in vertex] for vertex in vertices]
+            faces = [[int(index) for index in face] for face in faces]
             mesh = vertices_and_faces_to_blender_mesh(vertices, faces, name="COMPAS Boolean")
             meshes.append(mesh)
             obj = bpy.data.objects.new("COMPAS Boolean", mesh)
