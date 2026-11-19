@@ -2,7 +2,7 @@
 
 from compas.scene import GeometryObject
 
-from compas_blender.conversions import mesh_to_blender
+from compas_blender.conversions import vertices_and_faces_to_blender_mesh
 
 from .sceneobject import BlenderSceneObject
 
@@ -12,8 +12,8 @@ class BrepObject(BlenderSceneObject, GeometryObject):
 
     def draw(self):
         """Create the tessellated Blender object."""
-        mesh, _ = self.geometry.to_tesselation()
-        data = mesh_to_blender(mesh)
+        vertices, faces = self.geometry.to_tessellation().to_vertices_and_triangles()
+        data = vertices_and_faces_to_blender_mesh(vertices, faces, name=self.geometry.name)
         obj = self.create_object(data, name=self.geometry.name)
         self.update_object(obj, color=self.color, collection=self.collection)
         self._guids = [obj]

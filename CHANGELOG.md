@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Draw shapes, surfaces, planar regions, Breps, and node and vertex spheres with the current core conversions. Shape objects keep their `u` and `v` resolution themselves.
 - Register mesh Booleans under the current core extension points, accept NumPy buffers, and remove the stale COMPAS 2 registrations from `compas_blender.geometry`.
 - Distribute COMPAS for Blender 4.2+ as a Blender extension bundling `compas`,
   `compas_blender` and their dependencies, ported from COMPAS 2.16.0. Build it with

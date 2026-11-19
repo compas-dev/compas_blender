@@ -33,7 +33,9 @@ class PolyhedronObject(BlenderSceneObject, GeometryObject):
         name = self.geometry.name
         color = Color.coerce(color) or self.color
 
-        vertices, faces = self.geometry.to_vertices_and_faces()
+        # Polyhedra and polygonal surfaces convert directly; planar regions through their polygonal surface.
+        polygonal = self.geometry if hasattr(self.geometry, "to_vertices_and_faces") else self.geometry.to_polygonal_surface()
+        vertices, faces = polygonal.to_vertices_and_faces()
         mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=self.geometry.name)
 
         obj = self.create_object(mesh, name=name)

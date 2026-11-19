@@ -1,3 +1,4 @@
+from inspect import signature
 from typing import Any
 from typing import Optional
 
@@ -33,25 +34,10 @@ class ShapeObject(BlenderSceneObject, GeometryObject):
     ):
         super().__init__(**kwargs)
         self.geometry: Shape
+        # Shapes no longer store a resolution; the scene object passes it to each conversion.
         self.u = u
         self.v = v
         self.shade_smooth = shade_smooth
-
-    @property
-    def u(self) -> int:
-        return self.geometry.resolution_u
-
-    @u.setter
-    def u(self, u: int) -> None:
-        self.geometry.resolution_u = u
-
-    @property
-    def v(self) -> int:
-        return self.geometry.resolution_v
-
-    @v.setter
-    def v(self, v: int) -> None:
-        self.geometry.resolution_v = v
 
     def draw(self) -> list[bpy.types.Object]:
         """Draw the cone associated with the scene object.
@@ -62,7 +48,10 @@ class ShapeObject(BlenderSceneObject, GeometryObject):
             The objects created in Blender.
 
         """
-        mesh = conversions.vertices_and_faces_to_blender_mesh(self.geometry.vertices, self.geometry.faces, name=self.geometry.name)
+        parameters = signature(self.geometry.to_polygonal_surface).parameters
+        resolution = {key: value for key, value in (("nu", self.u), ("nv", self.v)) if key in parameters and value is not None}
+        vertices, faces = self.geometry.to_polygonal_surface(**resolution).to_vertices_and_faces()
+        mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=self.geometry.name)
         if self.shade_smooth:
             mesh.shade_smooth()
         else:

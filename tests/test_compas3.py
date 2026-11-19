@@ -127,7 +127,7 @@ def test_point_position_and_pointcloud_topology():
     cloud = g.Pointcloud([[0, 0, 0], [4, 0, 0]])
     mesh = pointcloud_to_blender(cloud, u=8, v=8)
     try:
-        expected = g.Sphere(0.05).to_vertices_and_faces(u=8, v=8)
+        expected = g.Sphere(0.05).to_polygonal_surface(nu=8, nv=8).to_vertices_and_faces()
         assert len(mesh.vertices) == 2 * len(expected[0])
         assert len(mesh.polygons) == 2 * len(expected[1])
     finally:

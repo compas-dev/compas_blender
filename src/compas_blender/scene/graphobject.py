@@ -112,9 +112,8 @@ class GraphObject(BlenderSceneObject, BaseGraphObject):
             # obj = bpy.context.object
             # self.update_object(obj, name=name, color=color, collection=self.collection)
             sphere = Sphere(radius=self.nodesize, frame=Frame(point, [1, 0, 0], [0, 1, 0]))
-            sphere.resolution_u = self.node_u
-            sphere.resolution_v = self.node_v
-            mesh = conversions.vertices_and_faces_to_blender_mesh(sphere.vertices, sphere.faces, name=name)
+            sphere_vertices, sphere_faces = sphere.to_polygonal_surface(nu=self.node_u, nv=self.node_v).to_vertices_and_faces()
+            mesh = conversions.vertices_and_faces_to_blender_mesh(sphere_vertices, sphere_faces, name=name)
             obj = self.create_object(mesh, name=name)
             self.update_object(obj, color=color, collection=self.collection)
 

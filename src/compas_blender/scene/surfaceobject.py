@@ -31,7 +31,7 @@ class SurfaceObject(BlenderSceneObject, GeometryObject):
         name = self.geometry.name
         color = Color.coerce(color) or self.color
 
-        vertices, faces = self.geometry.to_vertices_and_faces()
+        vertices, faces = self.geometry.to_tessellation().to_vertices_and_triangles()
         surface = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=name)
 
         obj = self.create_object(surface, name=name)

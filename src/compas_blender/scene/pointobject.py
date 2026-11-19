@@ -45,7 +45,7 @@ class PointObject(BlenderSceneObject, GeometryObject):
         color = Color.coerce(color) or self.color
 
         sphere = Sphere.from_point_and_radius(self.geometry, radius)
-        vertices, faces = sphere.to_vertices_and_faces(u=u, v=v)
+        vertices, faces = sphere.to_polygonal_surface(nu=u, nv=v).to_vertices_and_faces()
         mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=name)
         obj = self.create_object(mesh, name=name)
         self.update_object(obj, name=name, color=color, collection=collection)
