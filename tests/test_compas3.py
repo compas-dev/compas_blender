@@ -163,3 +163,7 @@ def test_mesh_boolean_accepts_numpy_buffers():
     B = (np.array(second.vertices, dtype=np.float32), np.array(second.triangles, dtype=np.int64))
     vertices, faces = g.boolean_union_mesh_mesh(A, B)
     assert Mesh.from_vertices_and_faces(vertices, faces).volume() == pytest.approx(1.671875)
+
+
+def test_scene_detects_the_blender_context():
+    assert Scene().context == "Blender"

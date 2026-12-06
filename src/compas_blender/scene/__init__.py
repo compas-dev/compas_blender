@@ -34,6 +34,7 @@ from compas.geometry import Vector
 import inspect
 
 from compas.scene import SceneObject
+from compas.scene import register_scene_context_detector
 from compas.scene import register_scene_operation
 
 import compas_blender
@@ -132,7 +133,13 @@ def _exists(obj):
     return True
 
 
+def is_running():
+    """Return whether code runs in Blender, which is the case whenever this context is registered."""
+    return True
+
+
 def register_scene_operations():
-    """Register the draw and clear operations of the ``"Blender"`` context."""
+    """Register the draw and clear operations and the detector of the ``"Blender"`` context."""
     register_scene_operation("Blender", SceneObject, "draw", draw)
     register_scene_operation("Blender", SceneObject, "clear", clear)
+    register_scene_context_detector("Blender", is_running)

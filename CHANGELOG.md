@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Register a detector for the `"Blender"` context, so `Scene()` selects it in Blender also when other visualisation packages are installed.
 - Draw scenes through `draw` and `clear` operations of the `"Blender"` context, for the stable scene objects of COMPAS core. The classes in `compas_blender.scene` become transient drawing helpers, and scene objects no longer take the `collection`, `show_wire`, or `domain` options.
 - Draw shapes, surfaces, planar regions, Breps, and node and vertex spheres with the current core conversions. Shape objects keep their `u` and `v` resolution themselves.
 - Register mesh Booleans under the current core extension points, accept NumPy buffers, and remove the stale COMPAS 2 registrations from `compas_blender.geometry`.
