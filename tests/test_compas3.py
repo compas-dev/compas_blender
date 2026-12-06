@@ -5,7 +5,7 @@ import pytest
 from compas.datastructures import Graph
 from compas.datastructures import Mesh
 from compas.datastructures import VolMesh
-from compas.scene import SceneObject
+from compas.scene import Scene
 
 pytest.importorskip("bpy")
 
@@ -51,7 +51,8 @@ def specimens():
 @pytest.mark.parametrize("item", specimens(), ids=lambda item: type(item).__name__)
 def test_draw_compas3_geometry(item):
     before = item.__data__
-    obj = SceneObject(item=item, context="Blender", collection="COMPAS3_TESTS")
+    obj = Scene(context="Blender").add(item)
+    drawn = []
     try:
         drawn = obj.draw()
         assert drawn
@@ -65,7 +66,7 @@ def test_draw_compas3_geometry(item):
     finally:
         import bpy
 
-        for native in obj.objects:
+        for native in drawn:
             data = native.data
             bpy.data.objects.remove(native, do_unlink=True)
             if data is not None and data.users == 0:
@@ -85,24 +86,22 @@ def test_mesh_boolean_volume(operation, expected):
 
 
 def test_parent_transform_changes_are_visible_on_redraw():
-    from compas.scene import Scene
-
     scene = Scene(context="Blender")
     parent = scene.add_group("parent")
     point = g.Point(0, 0, 0)
     obj = scene.add(point, parent=parent)
     for x in [2, 4]:
         parent.transformation = g.Translation.from_vector([x, 0, 0])
+        drawn = []
         try:
             drawn = obj.draw()
             assert list(drawn[0].matrix_world.translation) == pytest.approx([x, 0, 0])
         finally:
             import bpy
 
-            for native in obj.objects:
+            for native in drawn:
                 if native.name in bpy.data.objects:
                     bpy.data.objects.remove(native, do_unlink=True)
-            obj.objects.clear()
     assert list(point) == [0, 0, 0]
 
 
@@ -113,14 +112,16 @@ def test_point_position_and_pointcloud_topology():
     from compas_blender.conversions import pointcloud_to_blender
 
     point = g.Point(4, 5, 6)
-    obj = SceneObject(item=point, context="Blender", transformation=g.Translation.from_vector([2, 0, 0]))
+    obj = Scene(context="Blender").add(point, transformation=g.Translation.from_vector([2, 0, 0]))
+    drawn = []
     try:
-        native = obj.draw()[0]
+        drawn = obj.draw()
+        native = drawn[0]
         bounds = [native.matrix_world @ Vector(corner) for corner in native.bound_box]
         center = (min(v.x for v in bounds) + max(v.x for v in bounds)) / 2
         assert center == pytest.approx(6)
     finally:
-        for native in obj.objects:
+        for native in drawn:
             data = native.data
             bpy.data.objects.remove(native, do_unlink=True)
             bpy.data.meshes.remove(data)
@@ -141,12 +142,13 @@ def test_core_brep_with_pip_provider():
     item = g.Brep.from_box(g.Box(1))
     assert type(item) is g.Brep
     assert item.volume == pytest.approx(1)
-    obj = SceneObject(item=item, context="Blender")
+    obj = Scene(context="Blender").add(item)
+    drawn = []
     try:
-        native = obj.draw()[0]
-        assert len(native.data.polygons) == 12
+        drawn = obj.draw()
+        assert len(drawn[0].data.polygons) == 12
     finally:
-        for native in obj.objects:
+        for native in drawn:
             data = native.data
             bpy.data.objects.remove(native, do_unlink=True)
             bpy.data.meshes.remove(data)

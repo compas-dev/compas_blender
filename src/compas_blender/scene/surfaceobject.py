@@ -2,14 +2,13 @@ from typing import Optional
 
 import bpy  # type: ignore
 from compas.colors import Color
-from compas.scene import GeometryObject
 
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class SurfaceObject(BlenderSceneObject, GeometryObject):
+class SurfaceObject(BlenderSceneObject):
     """Scene object for drawing surfaces in Blender."""
 
     def draw(self, color: Optional[Color] = None, collection: Optional[str] = None) -> list[bpy.types.Object]:

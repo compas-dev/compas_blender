@@ -15,13 +15,21 @@ and discovered through package metadata.
 ## Changes
 
 - Lightweight `compas.plugins` package entry points replace package scanning.
-- Host scene implementations use the current core item and transformation APIs.
-- `Pointcloud`, `PlanarRegion`, and `PolygonalSurface` have scene registrations.
+- `compas_blender` registers `draw` and `clear` operations for the `"Blender"`
+  context instead of Blender-specific scene-object classes. Scene objects keep
+  their core types, and the classes in `compas_blender.scene` are transient
+  drawing helpers.
+- Scene objects no longer accept Blender-specific options such as
+  `collection`, `show_wire`, or `domain`. Objects are drawn in the scene
+  collection, and shapes use the `u` and `v` of the core scene object.
+- `Pointcloud`, `PlanarRegion`, and `PolygonalSurface` can be drawn.
 - Analytic surfaces draw through sampled meshes; native Rhino NURBS surfaces
   remain native in Rhino and Grasshopper.
-- Unbounded Hyperbola/Parabola visualization samples parameter range `[-1, 1]`;
-  pass `domain=(start, end)` when creating a scene object to choose another range.
-- Use `Scene(context="Blender")` and `SceneObject(item=geometry, context=...)`.
+- Unbounded Hyperbola/Parabola visualization samples parameter range `[-1, 1]`.
+- Use `Scene(context="Blender")` and `scene.add(item)`, or pass the context to
+  `scene.draw(context="Blender")`.
+- `scene.draw()` no longer redraws the window; call `compas_blender.redraw()`
+  when needed.
   Automatic context selection is ambiguous when multiple frontends register.
 
 ## Validation

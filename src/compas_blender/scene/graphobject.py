@@ -4,7 +4,6 @@ import bpy  # type: ignore
 from compas.geometry import Frame
 from compas.geometry import Line
 from compas.geometry import Sphere
-from compas.scene import GraphObject as BaseGraphObject
 
 import compas_blender
 import compas_blender.objects
@@ -13,21 +12,19 @@ from compas_blender import conversions
 from .sceneobject import BlenderSceneObject
 
 
-class GraphObject(BlenderSceneObject, BaseGraphObject):
+class GraphObject(BlenderSceneObject):
     """Scene object for drawing graph data structures in Blender.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.GraphObject`
+        The stable scene object to draw.
     node_u : int, optional
         Number of segments in the U direction of the node spheres.
         Default is ``16``.
     node_v : int, optional
         Number of segments in the V direction of the node spheres.
         Default is ``16``.
-    **kwargs : dict, optional
-        Additional keyword arguments.
-        For more info,
-        see :class:`compas_blender.scene.BlenderSceneObject` and :class:`compas.scene.GraphObject`.
 
     Attributes
     ----------
@@ -42,8 +39,8 @@ class GraphObject(BlenderSceneObject, BaseGraphObject):
 
     """
 
-    def __init__(self, node_u=16, node_v=16, **kwargs: dict):
-        super().__init__(**kwargs)
+    def __init__(self, sceneobject, node_u=16, node_v=16):
+        super().__init__(sceneobject)
         self.nodeobjects = []
         self.edgeobjects = []
         self.node_u = node_u

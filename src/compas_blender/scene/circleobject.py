@@ -3,12 +3,11 @@ from typing import Optional
 import bpy  # type: ignore
 
 from compas.colors import Color
-from compas.scene import GeometryObject
 
 from .sceneobject import BlenderSceneObject
 
 
-class CircleObject(BlenderSceneObject, GeometryObject):
+class CircleObject(BlenderSceneObject):
     """Scene object for drawing circles in Blender."""
 
     def draw(self, color: Optional[Color] = None, collection: Optional[str] = None) -> list[bpy.types.Object]:

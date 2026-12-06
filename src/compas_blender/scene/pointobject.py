@@ -3,14 +3,13 @@ from typing import Optional
 import bpy  # type: ignore
 from compas.colors import Color
 from compas.geometry import Sphere
-from compas.scene import GeometryObject
 
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class PointObject(BlenderSceneObject, GeometryObject):
+class PointObject(BlenderSceneObject):
     """Scene object for drawing points in Blender."""
 
     def draw(

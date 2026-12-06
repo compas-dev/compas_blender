@@ -3,13 +3,12 @@ from typing import Optional
 import bpy  # type: ignore
 
 from compas.colors import Color
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class PolyhedronObject(BlenderSceneObject, GeometryObject):
+class PolyhedronObject(BlenderSceneObject):
     """Scene object for drawing polyhedron shapes in Blender."""
 
     def draw(self, color: Optional[Color] = None, collection: Optional[str] = None, show_wire: bool = True) -> list[bpy.types.Object]:

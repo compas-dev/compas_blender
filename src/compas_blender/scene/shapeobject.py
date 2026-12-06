@@ -5,38 +5,25 @@ from typing import Optional
 import bpy  # type: ignore
 
 from compas.geometry import Shape
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class ShapeObject(BlenderSceneObject, GeometryObject):
+class ShapeObject(BlenderSceneObject):
     """Scene object for drawing capsule shapes in Blender.
 
     Parameters
     ----------
-    v : int, optional
-        The number of vertices in the u-direction of non-OCC geometries.
-    u : int, optional
-        The number of vertices in the v-direction of non-OCC geometries.
-    **kwargs : dict, optional
-        Additional keyword arguments.
+    sceneobject : :class:`compas.scene.ShapeObject`
+        The stable scene object to draw.
+    shade_smooth : bool, optional
+        Shade the faces smoothly.
 
     """
 
-    def __init__(
-        self,
-        u: Optional[int] = 16,
-        v: Optional[int] = 16,
-        shade_smooth: bool = True,
-        **kwargs: Any,
-    ):
-        super().__init__(**kwargs)
-        self.geometry: Shape
-        # Shapes no longer store a resolution; the scene object passes it to each conversion.
-        self.u = u
-        self.v = v
+    def __init__(self, sceneobject, shade_smooth: bool = True):
+        super().__init__(sceneobject)
         self.shade_smooth = shade_smooth
 
     def draw(self) -> list[bpy.types.Object]:

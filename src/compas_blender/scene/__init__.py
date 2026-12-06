@@ -1,10 +1,10 @@
 """
-This package provides scene object plugins for visualising COMPAS objects in Blender.
-When working in Blender, :class:`compas.scene.SceneObject` will automatically use the corresponding Blender object for each COMPAS object type.
+This package provides the ``"Blender"`` scene context for visualising COMPAS objects in Blender.
+It registers ``draw`` and ``clear`` operations for the stable scene objects of
+:mod:`compas.scene`. Drawing uses a transient Blender helper for the type of the item
+of each scene object.
 
 """
-
-from importlib.util import find_spec
 
 from compas.datastructures import Graph
 from compas.datastructures import Mesh
@@ -31,10 +31,13 @@ from compas.geometry import Sphere
 from compas.geometry import Surface
 from compas.geometry import Torus
 from compas.geometry import Vector
-from compas.plugins import plugin
-from compas.scene import register
+import inspect
+
+from compas.scene import SceneObject
+from compas.scene import register_scene_operation
 
 import compas_blender
+import compas_blender.objects
 
 from .boxobject import BoxObject
 from .brepobject import BrepObject
@@ -57,69 +60,79 @@ from .vectorobject import VectorObject
 from .volmeshobject import VolMeshObject
 
 
-@plugin(category="drawing-utils", pluggable_name="clear", requires=["bpy"])
-def clear_blender(guids=None):
-    compas_blender.clear(guids=guids)
+HELPER_TYPES = {
+    Brep: BrepObject,
+    Box: BoxObject,
+    Capsule: ShapeObject,
+    Circle: CircleObject,
+    Cone: ShapeObject,
+    Curve: CurveObject,
+    Cylinder: ShapeObject,
+    Ellipse: CurveObject,
+    Frame: FrameObject,
+    Line: LineObject,
+    Mesh: MeshObject,
+    Graph: GraphObject,
+    Plane: PlaneObject,
+    Point: PointObject,
+    Pointcloud: PointcloudObject,
+    Polygon: PolygonObject,
+    PlanarRegion: PolyhedronObject,
+    PolygonalSurface: PolyhedronObject,
+    Polyhedron: PolyhedronObject,
+    Polyline: PolylineObject,
+    Sphere: ShapeObject,
+    Surface: SurfaceObject,
+    Torus: ShapeObject,
+    Vector: VectorObject,
+    VolMesh: VolMeshObject,
+}
 
 
-@plugin(category="drawing-utils", pluggable_name="after_draw", requires=["bpy"])
-def after_draw_blender(drawn_objects):
-    compas_blender.redraw()  # not sure we should do this
+def draw(scene, sceneobject, runtime):
+    """Draw a scene object in the current Blender scene.
+
+    Scene objects without an item, such as groups, draw nothing.
+
+    Returns
+    -------
+    list[:blender:`bpy.types.Object`]
+        The created Blender objects.
+
+    Raises
+    ------
+    TypeError
+        If Blender cannot draw the type of the item.
+
+    """
+    item = sceneobject.item
+    if item is None:
+        return []
+    for item_type in inspect.getmro(type(item)):
+        helper_type = HELPER_TYPES.get(item_type)
+        if helper_type is not None:
+            return helper_type(sceneobject).draw()
+    raise TypeError("Blender cannot draw items of type {}.".format(type(item).__name__))
 
 
-@plugin(category="factories", requires=["bpy"])
-def register_scene_objects():
-    register(Brep, BrepObject, context="Blender")
-    if find_spec("compas_brep") is not None:
-        from compas_brep import Brep as BackendBrep
+def clear(scene, sceneobject, runtime, resources):
+    """Delete the Blender objects drawn for a scene object.
 
-        register(BackendBrep, BrepObject, context="Blender")
-    register(Box, BoxObject, context="Blender")
-    register(Capsule, ShapeObject, context="Blender")
-    register(Circle, CircleObject, context="Blender")
-    register(Cone, ShapeObject, context="Blender")
-    register(Curve, CurveObject, context="Blender")
-    register(Cylinder, ShapeObject, context="Blender")
-    register(Ellipse, CurveObject, context="Blender")
-    register(Frame, FrameObject, context="Blender")
-    register(Line, LineObject, context="Blender")
-    register(Mesh, MeshObject, context="Blender")
-    register(Graph, GraphObject, context="Blender")
-    register(Plane, PlaneObject, context="Blender")
-    register(Point, PointObject, context="Blender")
-    register(Pointcloud, PointcloudObject, context="Blender")
-    register(Polygon, PolygonObject, context="Blender")
-    register(PlanarRegion, PolyhedronObject, context="Blender")
-    register(PolygonalSurface, PolyhedronObject, context="Blender")
-    register(Polyhedron, PolyhedronObject, context="Blender")
-    register(Polyline, PolylineObject, context="Blender")
-    register(Sphere, ShapeObject, context="Blender")
-    register(Surface, SurfaceObject, context="Blender")
-    register(Torus, ShapeObject, context="Blender")
-    register(Vector, VectorObject, context="Blender")
-    register(VolMesh, VolMeshObject, context="Blender")
+    Objects already deleted in Blender, for example by the user, are skipped.
 
-    # print("Blender Objects registered.")
+    """
+    compas_blender.objects.delete_objects([obj for obj in resources if _exists(obj)])
 
 
-__all__ = [
-    "BlenderSceneObject",
-    "ShapeObject",
-    "BrepObject",
-    "BoxObject",
-    "CircleObject",
-    "CurveObject",
-    "FrameObject",
-    "LineObject",
-    "MeshObject",
-    "GraphObject",
-    "PlaneObject",
-    "PointObject",
-    "PointcloudObject",
-    "PolygonObject",
-    "PolyhedronObject",
-    "PolylineObject",
-    "SurfaceObject",
-    "VectorObject",
-    "VolMeshObject",
-]
+def _exists(obj):
+    try:
+        obj.name
+    except ReferenceError:
+        return False
+    return True
+
+
+def register_scene_operations():
+    """Register the draw and clear operations of the ``"Blender"`` context."""
+    register_scene_operation("Blender", SceneObject, "draw", draw)
+    register_scene_operation("Blender", SceneObject, "clear", clear)

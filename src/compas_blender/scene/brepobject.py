@@ -1,13 +1,12 @@
 """Brep visualization using its backend-provided tessellation."""
 
-from compas.scene import GeometryObject
 
 from compas_blender.conversions import vertices_and_faces_to_blender_mesh
 
 from .sceneobject import BlenderSceneObject
 
 
-class BrepObject(BlenderSceneObject, GeometryObject):
+class BrepObject(BlenderSceneObject):
     """Draw a Brep as a mesh; a tessellation backend must be installed."""
 
     def draw(self):

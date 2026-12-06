@@ -1,12 +1,11 @@
 import bpy  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class BoxObject(BlenderSceneObject, GeometryObject):
+class BoxObject(BlenderSceneObject):
     """Scene object for drawing box shapes in Blender."""
 
     def draw(self) -> list[bpy.types.Object]:

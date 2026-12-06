@@ -5,26 +5,23 @@ import bpy  # type: ignore
 
 from compas.colors import Color
 from compas.geometry import Line
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class FrameObject(BlenderSceneObject, GeometryObject):
+class FrameObject(BlenderSceneObject):
     """Scene object for drawing frames in Blender.
 
     Parameters
     ----------
-    scale : float, optional
-        Scale of the frame axes.
-    **kwargs : dict, optional
-        Additional keyword arguments.
-        For more info,
-        see :class:`compas_blender.scene.BlenderSceneObject` and :class:`compas.scene.GeometryObject`.
+    sceneobject : :class:`compas.scene.FrameObject`
+        The stable scene object to draw.
 
     Attributes
     ----------
+    scale : float
+        The length of the axes, taken from the ``size`` of the scene object.
     color_origin : :class:`compas.colors.Color`
         Color for the point at the frame origin.
         Default is ``Color.black()``.
@@ -37,9 +34,9 @@ class FrameObject(BlenderSceneObject, GeometryObject):
 
     """
 
-    def __init__(self, scale=1.0, **kwargs: Any):
-        super().__init__(**kwargs)
-        self.scale = scale
+    def __init__(self, sceneobject):
+        super().__init__(sceneobject)
+        self.scale = sceneobject.size
         self.color_origin = Color.black()
         self.color_xaxis = Color.red()
         self.color_yaxis = Color.green()
