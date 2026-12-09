@@ -143,3 +143,25 @@ def register_scene_operations():
     register_scene_operation("Blender", SceneObject, "draw", draw)
     register_scene_operation("Blender", SceneObject, "clear", clear)
     register_scene_context_detector("Blender", is_running)
+
+__all__ = [
+    "BoxObject",
+    "BrepObject",
+    "CircleObject",
+    "CurveObject",
+    "FrameObject",
+    "GraphObject",
+    "LineObject",
+    "MeshObject",
+    "PlaneObject",
+    "PointcloudObject",
+    "PointObject",
+    "PolygonObject",
+    "PolyhedronObject",
+    "PolylineObject",
+    "BlenderSceneObject",
+    "ShapeObject",
+    "SurfaceObject",
+    "VectorObject",
+    "VolMeshObject",
+]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Declare `__all__` in `compas_blender.scene`, listing the names it re-exports. Star imports now import only those names.
 - Run CI and releases with `compas-actions` v2: lint, tests on Python 3.11 and 3.13, and distribution checks on every pull request; release pull requests from the `prepare release` workflow; publishing to PyPI with trusted publishing, a GitHub release with the Blender extension packages, and versioned docs when a release pull request merges.
 - Manage the project with uv: dependency groups replace the `dev` and `docs` extras, and `uv.lock` pins the environments. The version is read from `compas_blender.__version__` and bumped with bump-my-version, starting from `2.15.0`, the version the extracted code reported.
 - Register a detector for the `"Blender"` context, so `Scene()` selects it in Blender also when other visualisation packages are installed.
