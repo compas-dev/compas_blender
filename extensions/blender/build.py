@@ -87,7 +87,11 @@ def find_blender(explicit=None):
 
 
 def project_metadata():
-    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    # The version is dynamic, read from compas_blender.__version__.
+    source = (ROOT / "src" / "compas_blender" / "__init__.py").read_text(encoding="utf-8")
+    project["version"] = re.search(r'^__version__ = "([^"]+)"$', source, re.MULTILINE).group(1)
+    return project
 
 
 def compas_requirement(project):

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Manage the project with uv: dependency groups replace the `dev` and `docs` extras, and `uv.lock` pins the environments. The version is read from `compas_blender.__version__` and bumped with bump-my-version, starting from `2.15.0`, the version the extracted code reported.
 - Register a detector for the `"Blender"` context, so `Scene()` selects it in Blender also when other visualisation packages are installed.
 - Draw scenes through `draw` and `clear` operations of the `"Blender"` context, for the stable scene objects of COMPAS core. The classes in `compas_blender.scene` become transient drawing helpers, and scene objects no longer take the `collection`, `show_wire`, or `domain` options.
 - Draw shapes, surfaces, planar regions, Breps, and node and vertex spheres with the current core conversions. Shape objects keep their `u` and `v` resolution themselves.
