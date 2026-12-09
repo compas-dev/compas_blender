@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Build the docs with MkDocs Material, an API reference from the docstrings, and versions deployed with mike, with the COMPAS logo, favicon and version selector of the COMPAS docs.
 - Remove the undocumented `parent` parameter from the docstring of `BlenderSceneObject.create_collection`, which does not take it.
 - Declare `__all__` in `compas_blender.scene`, listing the names it re-exports. Star imports now import only those names.
 - Run CI and releases with `compas-actions` v2: lint, tests on Python 3.11 and 3.13, and distribution checks on every pull request; release pull requests from the `prepare release` workflow; publishing to PyPI with trusted publishing, a GitHub release with the Blender extension packages, and versioned docs when a release pull request merges.

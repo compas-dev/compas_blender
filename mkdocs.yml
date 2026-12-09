@@ -1,10 +1,116 @@
 site_name: compas_blender
 site_description: Blender integration for the COMPAS framework
+site_url: https://compas.dev/compas_blender/
+
+repo_name: compas-dev/compas_blender
+repo_url: https://github.com/compas-dev/compas_blender/
+
+copyright: Copyright &copy; 2017 - 2026, COMPAS Association
+
+extra:
+  homepage: https://compas.dev/compas_blender/
+  version:
+    provider: mike
+    default: latest
+
 theme:
-  name: mkdocs
+  name: material
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Roboto
+    code: Roboto Mono
+  logo: assets/images/compas_icon_white.svg
+  favicon: assets/images/favicon.png
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.superfences
+  - toc:
+      permalink: "¤"
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          inventories:
+            - https://docs.python.org/3/objects.inv
+            - https://compas.dev/compas/latest/objects.inv
+          options:
+            docstring_options:
+              ignore_init_summary: true
+              trim_doctest_flags: true
+            docstring_style: numpy
+            docstring_section_style: table
+            group_by_category: true
+            heading_level: 1
+            inherited_members: false
+            merge_init_into_class: true
+            members_order: alphabetical
+            separate_signature: true
+            show_bases: false
+            show_category_heading: true
+            show_if_no_docstring: false
+            show_root_heading: true
+            show_root_full_path: true
+            show_signature_annotations: true
+            show_source: false
+            show_submodules: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            signature_crossrefs: true
+            summary:
+              modules: false
+
 nav:
   - Home: index.md
   - Installation: installation.md
   - Modules: modules.md
-  - History and migration: history.md
   - COMPAS 3 migration: migration.md
+  - API Reference:
+      - compas_blender: api/compas_blender.md
+      - compas_blender.conversions: api/compas_blender.conversions.md
+      - compas_blender.geometry: api/compas_blender.geometry.md
+      - compas_blender.scene: api/compas_blender.scene.md
+      - compas_blender.collections: api/compas_blender.collections.md
+      - compas_blender.objects: api/compas_blender.objects.md
+      - compas_blender.data: api/compas_blender.data.md
+      - compas_blender.drawing: api/compas_blender.drawing.md
+      - compas_blender.utilities: api/compas_blender.utilities.md
+  - History: history.md
