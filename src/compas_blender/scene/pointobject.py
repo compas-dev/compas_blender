@@ -1,14 +1,15 @@
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.colors import Color
-from compas.scene import GeometryObject
+from compas.geometry import Sphere
+
+from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class PointObject(BlenderSceneObject, GeometryObject):
+class PointObject(BlenderSceneObject):
     """Scene object for drawing points in Blender."""
 
     def draw(
@@ -42,15 +43,10 @@ class PointObject(BlenderSceneObject, GeometryObject):
         name = self.geometry.name
         color = Color.coerce(color) or self.color
 
-        bpy.ops.mesh.primitive_uv_sphere_add(
-            location=self.geometry,
-            radius=radius,
-            segments=u,
-            ring_count=v,
-        )
-
-        obj = bpy.context.object
-        self.objects.append(obj)
+        sphere = Sphere.from_point_and_radius(self.geometry, radius)
+        vertices, faces = sphere.to_polygonal_surface(nu=u, nv=v).to_vertices_and_faces()
+        mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=name)
+        obj = self.create_object(mesh, name=name)
         self.update_object(obj, name=name, color=color, collection=collection)
 
         self._guids = [obj]

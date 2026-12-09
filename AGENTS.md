@@ -1,7 +1,7 @@
 # compas_blender Agent Guide
 
 - Keep this repository focused on the Blender integration. COMPAS core belongs in COMPAS.
-- Support Python 3.12+, preserve unrelated changes, and prefer simple standard Python protocols.
+- Support Python 3.11+ (the Python of Blender 4.2 LTS), preserve unrelated changes, and prefer simple standard Python protocols.
 - Keep recovered source unchanged until explicitly undertaking its migration; record deferred design in TODO.md.
 - Use modern typing and NumPy-style Markdown docstrings when modernizing code.
 - Keep host imports out of build metadata and host-independent tooling.

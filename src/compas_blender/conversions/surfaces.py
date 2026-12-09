@@ -1,5 +1,4 @@
 import bpy  # type: ignore
-
 from compas.geometry import NurbsSurface
 
 # =============================================================================
@@ -27,7 +26,7 @@ def nurbssurface_to_blender_surface(nurbssurface: NurbsSurface, u=32, v=32) -> b
     surf.resolution_v = v
 
     # add the U(V) splines
-    for points, weights in zip(nurbssurface.points, nurbssurface.weights):
+    for points, weights in zip(nurbssurface.control_points, nurbssurface.weights):
         spline = surf.splines.new("NURBS")
         spline.points.add(len(points) - 1)
 

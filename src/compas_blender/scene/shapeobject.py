@@ -1,57 +1,30 @@
+from inspect import signature
 from typing import Any
 from typing import Optional
 
 import bpy  # type: ignore
 
 from compas.geometry import Shape
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class ShapeObject(BlenderSceneObject, GeometryObject):
+class ShapeObject(BlenderSceneObject):
     """Scene object for drawing capsule shapes in Blender.
 
     Parameters
     ----------
-    v : int, optional
-        The number of vertices in the u-direction of non-OCC geometries.
-    u : int, optional
-        The number of vertices in the v-direction of non-OCC geometries.
-    **kwargs : dict, optional
-        Additional keyword arguments.
+    sceneobject : :class:`compas.scene.ShapeObject`
+        The stable scene object to draw.
+    shade_smooth : bool, optional
+        Shade the faces smoothly.
 
     """
 
-    def __init__(
-        self,
-        u: Optional[int] = 16,
-        v: Optional[int] = 16,
-        shade_smooth: bool = True,
-        **kwargs: Any,
-    ):
-        super().__init__(**kwargs)
-        self.geometry: Shape
-        self.u = u
-        self.v = v
+    def __init__(self, sceneobject, shade_smooth: bool = True):
+        super().__init__(sceneobject)
         self.shade_smooth = shade_smooth
-
-    @property
-    def u(self) -> int:
-        return self.geometry.resolution_u
-
-    @u.setter
-    def u(self, u: int) -> None:
-        self.geometry.resolution_u = u
-
-    @property
-    def v(self) -> int:
-        return self.geometry.resolution_v
-
-    @v.setter
-    def v(self, v: int) -> None:
-        self.geometry.resolution_v = v
 
     def draw(self) -> list[bpy.types.Object]:
         """Draw the cone associated with the scene object.
@@ -62,7 +35,10 @@ class ShapeObject(BlenderSceneObject, GeometryObject):
             The objects created in Blender.
 
         """
-        mesh = conversions.vertices_and_faces_to_blender_mesh(self.geometry.vertices, self.geometry.faces, name=self.geometry.name)
+        parameters = signature(self.geometry.to_polygonal_surface).parameters
+        resolution = {key: value for key, value in (("nu", self.u), ("nv", self.v)) if key in parameters and value is not None}
+        vertices, faces = self.geometry.to_polygonal_surface(**resolution).to_vertices_and_faces()
+        mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=self.geometry.name)
         if self.shade_smooth:
             mesh.shade_smooth()
         else:

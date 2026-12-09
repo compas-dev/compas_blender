@@ -36,6 +36,25 @@ def build(ctx):
     run_python(ctx, "-m twine check dist/*")
 
 
+@task(
+    help={
+        "blender": "Path to the Blender executable (defaults to $BLENDER, then PATH).",
+        "compas": "The compas to bundle: a local checkout, a wheel, a URL or a requirement specifier (defaults to PyPI).",
+        "from_pypi": "Bundle the released compas_blender wheel from PyPI instead of building it from this checkout.",
+    }
+)
+def build_blender_extension(ctx, blender=None, compas=None, from_pypi=False):
+    """Build the COMPAS Blender extension packages into dist/blender."""
+    arguments = "extensions/blender/build.py"
+    if blender:
+        arguments += f' --blender "{blender}"'
+    if compas:
+        arguments += f' --compas "{compas}"'
+    if from_pypi:
+        arguments += " --from-pypi"
+    run_python(ctx, arguments)
+
+
 @task
 def docs(ctx):
     """Build standalone documentation."""

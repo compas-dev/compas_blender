@@ -3,13 +3,12 @@ from typing import Optional
 import bpy  # type: ignore
 
 from compas.colors import Color
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class PolygonObject(BlenderSceneObject, GeometryObject):
+class PolygonObject(BlenderSceneObject):
     """Scene object for drawing polygons in Blender."""
 
     def draw(

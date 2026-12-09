@@ -3,13 +3,12 @@ from typing import Optional
 import bpy  # type: ignore
 
 from compas.colors import Color
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class LineObject(BlenderSceneObject, GeometryObject):
+class LineObject(BlenderSceneObject):
     """Scene object for drawing lines in Blender."""
 
     def draw(

@@ -2,38 +2,33 @@ from typing import Any
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.colors import Color
 from compas.geometry import Frame
 from compas.geometry import Line
-from compas.scene import GeometryObject
+
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class PlaneObject(BlenderSceneObject, GeometryObject):
+class PlaneObject(BlenderSceneObject):
     """Scene object for drawing planes in Blender.
 
     Parameters
     ----------
-    scale : float, optional
-        Scale of the plane.
-    **kwargs : dict, optional
-        Additional keyword arguments.
-        For more info,
-        see :class:`compas_blender.scene.BlenderSceneObject` and :class:`compas.scene.GeometryObject`.
+    sceneobject : :class:`compas.scene.PlaneObject`
+        The stable scene object to draw.
 
     Attributes
     ----------
     scale : float
-        Scale of the plane.
+        The half size of the drawn plane, taken from the ``size`` of the scene object.
 
     """
 
-    def __init__(self, scale=1.0, **kwargs: Any):
-        super().__init__(**kwargs)
-        self.scale = scale
+    def __init__(self, sceneobject):
+        super().__init__(sceneobject)
+        self.scale = sceneobject.size
 
     def draw(self, color: Optional[Color] = None, collection: Optional[str] = None) -> list[bpy.types.Object]:
         """Draw the plane.
@@ -55,7 +50,7 @@ class PlaneObject(BlenderSceneObject, GeometryObject):
         objects = []
         color = Color.coerce(color) or self.color
 
-        frame = Frame.from_plane(self._item)
+        frame = Frame.from_plane(self.item)
         normal = Line(frame.to_world_coordinates([0, 0, 0]), frame.to_world_coordinates([0, 0, self.scale]))
         curve = conversions.line_to_blender_curve(normal)
         objects = [self.create_object(curve, name=self.geometry.name + ".normal")]

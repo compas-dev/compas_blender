@@ -3,28 +3,34 @@ from typing import Optional
 from typing import Union
 
 import bpy  # type: ignore
-
-import compas_blender
 from compas.colors import Color
 from compas.geometry import Transformation
-from compas.scene import SceneObject
+
+import compas_blender
 from compas_blender import conversions
 
 
-class BlenderSceneObject(SceneObject):
-    """Base class for all Blender scene objects.
+class BlenderSceneObject:
+    """Transient helper drawing a stable scene object in the current Blender scene.
+
+    Attribute reads that the helper does not define, such as `item`, `color`,
+    or `worldtransformation`, resolve on the stable scene object.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.SceneObject`
+        The stable scene object to draw.
     collection : str | :blender:`bpy.types.Collection`, optional
         The Blender scene collection the object(s) created by the scene object belong to.
     show_wire : bool, optional
         Display the wireframe of the object.
-    **kwargs : dict, optional
-        Additional keyword arguments.
 
     Attributes
     ----------
+    sceneobject : :class:`compas.scene.SceneObject`
+        The stable scene object to draw.
+    guids : list[:blender:`bpy.types.Object`]
+        The Blender objects returned by the last draw.
     objects : list[:blender:`bpy.types.Object`]
         The Blender objects created by the scene object.
     collection : str | :blender:`bpy.types.Collection`
@@ -34,11 +40,21 @@ class BlenderSceneObject(SceneObject):
 
     """
 
-    def __init__(self, collection: Union[str, bpy.types.Collection] = None, show_wire: bool = True, **kwargs: Any):
-        super().__init__(**kwargs)
+    def __init__(self, sceneobject, collection: Union[str, bpy.types.Collection, None] = None, show_wire: bool = True):
+        self.sceneobject = sceneobject
+        self._guids = []
         self.objects = []
         self.collection = collection
         self.show_wire = show_wire
+
+    def __getattr__(self, name: str) -> Any:
+        if name == "sceneobject":
+            raise AttributeError(name)
+        return getattr(self.sceneobject, name)
+
+    @property
+    def guids(self) -> list:
+        return self._guids
 
     # many of the methods below will be added to a general scene object in the future
     # to make them universaly accessible they are added here for now
@@ -108,7 +124,7 @@ class BlenderSceneObject(SceneObject):
             self.set_object_color(obj, color)
 
         self.set_object_tranformation(obj, transformation)
-        self.add_object_to_collection(obj, collection)
+        self.add_object_to_collection(obj, self.collection if collection is None else collection)
 
     def add_object_to_collection(self, obj: bpy.types.Object, name: Optional[str] = None, do_unlink: Optional[bool] = True) -> bpy.types.Collection:
         """Add an object to a collection.
@@ -125,7 +141,9 @@ class BlenderSceneObject(SceneObject):
         :blender:`bpy.types.Collection`
 
         """
-        if name:
+        if isinstance(name, bpy.types.Collection):
+            collection = name
+        elif name:
             collection = self.create_collection(name)
         else:
             collection = bpy.context.scene.collection
@@ -180,7 +198,8 @@ class BlenderSceneObject(SceneObject):
 
         """
         if transformation:
-            obj.transformation = transformation
+            obj.matrix_world = conversions.transformation_to_blender(transformation)
+            return
 
         obj.matrix_world = conversions.transformation_to_blender(self.worldtransformation)
 
@@ -195,8 +214,6 @@ class BlenderSceneObject(SceneObject):
         ----------
         name : str
             The name of the collection.
-        parent : bpy.types.Collection, optional
-            A parent collection.
 
         Returns
         -------

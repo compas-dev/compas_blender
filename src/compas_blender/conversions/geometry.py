@@ -1,7 +1,6 @@
 from typing import Optional
 
 import bpy  # type: ignore
-
 from compas.geometry import Cylinder
 
 # import bmesh  # type: ignore
@@ -58,9 +57,10 @@ def pointcloud_to_blender(pointcloud: Pointcloud, radius: float = 0.05, u: int =
     faces = []
     for point in pointcloud:
         sphere = Sphere.from_point_and_radius(point, radius)
-        vs, fs = sphere.to_vertices_and_faces(u=u, v=v)
+        vs, fs = sphere.to_polygonal_surface(nu=u, nv=v).to_vertices_and_faces()
+        offset = len(vertices)
         vertices += vs
-        faces += [[f + len(vertices) for f in face] for face in fs]
+        faces += [[f + offset for f in face] for face in fs]
     mesh = bpy.data.meshes.new(name or pointcloud.name)
     mesh.from_pydata(vertices, [], faces)
     mesh.validate(verbose=False)
@@ -120,7 +120,7 @@ def sphere_to_blender_mesh(sphere: Sphere, u: int = 16, v: int = 16, name: Optio
         A Blender mesh.
 
     """
-    vertices, faces = sphere.to_vertices_and_faces(u=u, v=v)
+    vertices, faces = sphere.to_polygonal_surface(nu=u, nv=v).to_vertices_and_faces()
 
     mesh = bpy.data.meshes.new(name or "Sphere")
     mesh.from_pydata(vertices, [], faces)
@@ -147,7 +147,7 @@ def cylinder_to_blender_mesh(cylinder: Cylinder, u: int = 16, name: Optional[str
         A Blender mesh.
 
     """
-    vertices, faces = cylinder.to_vertices_and_faces(u=u)
+    vertices, faces = cylinder.to_polygonal_surface(nu=u).to_vertices_and_faces()
 
     mesh = bpy.data.meshes.new(name or "Cylinder")
     mesh.from_pydata(vertices, [], faces)

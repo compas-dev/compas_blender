@@ -1,12 +1,11 @@
 import bpy  # type: ignore
 
-from compas.scene import GeometryObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class BoxObject(BlenderSceneObject, GeometryObject):
+class BoxObject(BlenderSceneObject):
     """Scene object for drawing box shapes in Blender."""
 
     def draw(self) -> list[bpy.types.Object]:
@@ -18,7 +17,8 @@ class BoxObject(BlenderSceneObject, GeometryObject):
             The object(s) created in Blender to represent the box.
 
         """
-        mesh = conversions.vertices_and_faces_to_blender_mesh(self.geometry.vertices, self.geometry.faces, name=self.geometry.name)
+        vertices, faces = self.geometry.to_polygonal_surface().to_vertices_and_faces()
+        mesh = conversions.vertices_and_faces_to_blender_mesh(vertices, faces, name=self.geometry.name)
 
         obj = self.create_object(mesh, name=self.geometry.name)
         self.update_object(obj, color=self.color, collection=self.collection, show_wire=self.show_wire)

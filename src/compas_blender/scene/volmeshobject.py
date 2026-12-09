@@ -2,30 +2,30 @@ from typing import Any
 from typing import List
 
 import bpy  # type: ignore
+from compas.geometry import Frame
+from compas.geometry import Line
+from compas.geometry import Sphere
 
 import compas_blender
 import compas_blender.objects
-from compas.geometry import Line
-from compas.geometry import Sphere
-from compas.scene import VolMeshObject as BaseVolMeshObject
 from compas_blender import conversions
 
 from .sceneobject import BlenderSceneObject
 
 
-class VolMeshObject(BlenderSceneObject, BaseVolMeshObject):
+class VolMeshObject(BlenderSceneObject):
     """A scene object for drawing volumetric mesh data structures in Blender.
 
     Parameters
     ----------
+    sceneobject : :class:`compas.scene.VolMeshObject`
+        The stable scene object to draw.
     vertex_u : int, optional
         Number of segments in the U direction of the vertex spheres.
         Default is ``16``.
     vertex_v : int, optional
         Number of segments in the V direction of the vertex spheres.
         Default is ``16``.
-    **kwargs : dict, optional
-        Additional keyword arguments.
 
     Attributes
     ----------
@@ -44,8 +44,8 @@ class VolMeshObject(BlenderSceneObject, BaseVolMeshObject):
 
     """
 
-    def __init__(self, vertex_u=16, vertex_v=16, **kwargs: Any):
-        super().__init__(**kwargs)
+    def __init__(self, sceneobject, vertex_u=16, vertex_v=16):
+        super().__init__(sceneobject)
         self.vertexobjects = []
         self.edgeobjects = []
         self.faceobjects = []
@@ -145,10 +145,9 @@ class VolMeshObject(BlenderSceneObject, BaseVolMeshObject):
             color = self.vertexcolor[vertex]
             point = self.volmesh.vertex_coordinates(vertex)
 
-            sphere = Sphere(radius=self.vertexsize, point=point)
-            sphere.resolution_u = self.vertex_u
-            sphere.resolution_v = self.vertex_v
-            mesh = conversions.vertices_and_faces_to_blender_mesh(sphere.vertices, sphere.faces, name=name)
+            sphere = Sphere(radius=self.vertexsize, frame=Frame(point, [1, 0, 0], [0, 1, 0]))
+            sphere_vertices, sphere_faces = sphere.to_polygonal_surface(nu=self.vertex_u, nv=self.vertex_v).to_vertices_and_faces()
+            mesh = conversions.vertices_and_faces_to_blender_mesh(sphere_vertices, sphere_faces, name=name)
             obj = self.create_object(mesh, name=name)
             self.update_object(obj, color=color, collection=self.collection)
             objects.append(obj)

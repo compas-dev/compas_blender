@@ -9,7 +9,6 @@ The recovered integration includes:
 - `compas_blender.objects`: Blender scene object utilities.
 - `compas_blender.collections`: Collection management.
 - `compas_blender.data`: Blender data cleanup helpers.
-- `compas_blender.install`: Historical host installation helpers.
 
 Host modules require the corresponding application APIs. Source docstrings and
 the archived COMPAS API pages remain available in the repository. Automated API
