@@ -34,8 +34,8 @@ check it.
 
 Core Brep drawing is tested with the pip-installable `compas_brep[occ]` provider.
 Use `compas.geometry.Brep` in new code. The external `compas_brep.Brep` class is
-also registered for compatibility. Version 0.5.0.dev0 adds automatic discovery;
-manual OCC module registration is no longer required. Rhino's native provider is
+also registered for compatibility. Automatic discovery, without manual OCC
+module registration, needs a `compas_brep` release newer than 0.4.2. Rhino's native provider is
 preferred within Rhino; avoid passing payloads from different kernels into a
 single active core backend.
 
