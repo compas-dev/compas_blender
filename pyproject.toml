@@ -29,6 +29,9 @@ Repository = "https://github.com/compas-dev/compas_blender"
 Changelog = "https://github.com/compas-dev/compas_blender/blob/main/CHANGELOG.md"
 Issues = "https://github.com/compas-dev/compas_blender/issues"
 
+[project.entry-points."compas.plugins"]
+compas_blender = "compas_blender._plugins"
+
 [dependency-groups]
 dev = ["build", "invoke", "pytest", "ruff", "twine"]
 docs = ["mike", "mkdocs-material", "mkdocstrings[python]"]
@@ -64,9 +67,6 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
-
-[project.entry-points."compas.plugins"]
-compas_blender = "compas_blender._plugins"
 
 [tool.bumpversion]
 current_version = "2.15.0"
