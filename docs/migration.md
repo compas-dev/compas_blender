@@ -1,16 +1,7 @@
 # COMPAS 3 migration
 
-This checkout targets Python 3.11+ and the COMPAS `remove-future` development
-API. The migration was tested live in Blender 5.2.3. Core and bindings now advertise `3.0.0.dev0`, so local editable installs can use
-normal dependency resolution. Install the core and binding checkouts together:
-
-```sh
-python -m pip install -e ../compas.remove-future-fix -e .
-```
-
-Grasshopper also needs the sibling Rhino checkout in the same install command.
-Brep's non-Rhino provider is `compas_brep[occ]>=0.5.0.dev0`; it is pip-installable
-and discovered through package metadata.
+`compas_blender` 3 works with COMPAS 3 and Blender 4.2 or newer (Python 3.11+).
+It was tested in Blender 5.2.3.
 
 ## Changes
 
@@ -34,13 +25,10 @@ and discovered through package metadata.
 
 ## Validation
 
-`tests/test_compas3.py` exercises all 32 concrete geometry/datastructure drawing
-fixtures in the actual host. Running it outside the host skips those tests and
-does not validate drawing. Run `pytest tests/test_compas3.py` inside the host's
-Python runtime with the core and binding checkouts installed.
-
-`invoke lint`, `invoke build`, `invoke docs`, and the remaining helper tests run
-outside the host. Install the `dev` and `docs` extras for tooling.
+`tests/test_compas3.py` exercises all 32 concrete geometry and datastructure
+drawing fixtures in Blender. Outside Blender these tests skip, so CI does not
+validate drawing. Run `pytest tests/test_compas3.py` with Blender's Python to
+check it.
 
 ## Remaining limitations
 

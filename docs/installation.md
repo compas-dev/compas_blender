@@ -1,8 +1,8 @@
 # Installation
 
-This package requires Python 3.11+ and COMPAS `>=3,<4`.
-Blender features must run inside the application with its Python APIs available.
-See [migration notes](migration.md) for tested host versions and API limitations.
+`compas_blender` requires COMPAS 3 and Blender 4.2 or newer. Its Blender
+features must run inside Blender. See the [migration notes](migration.md) for
+tested versions and limitations.
 
 ## Blender extension
 
@@ -41,38 +41,35 @@ Python console, in scripts in the Text Editor, and from other add-ons. To update
 install the newer package in the same way; to uninstall, remove the extension from
 the *Get Extensions* panel.
 
-To build the packages from this checkout, you need `pip` and a Blender executable
-(4.2 or newer):
+## Outside Blender
 
 ```bash
-invoke build-blender-extension --blender /Applications/Blender.app/Contents/MacOS/Blender
+pip install compas_blender
+```
+
+The Blender-specific modules import `bpy` and `mathutils`, which only exist
+inside Blender. Do not install unrelated packages with these names as substitutes.
+
+## Development
+
+```bash
+git clone https://github.com/compas-dev/compas_blender.git
+cd compas_blender
+uv sync --group dev --group docs
+uv run pytest
+uv run mkdocs serve
+```
+
+Tests that need Blender skip outside it. Run `tests/test_compas3.py` inside
+Blender to check drawing and geometry integration.
+
+To build the extension packages, you need a Blender executable (4.2 or newer):
+
+```bash
+uv run invoke build-blender-extension --blender /Applications/Blender.app/Contents/MacOS/Blender
 ```
 
 This builds the `compas_blender` wheel, takes `compas` from PyPI (or from
 `--compas`, for example a local checkout), downloads the wheels of all dependencies
 for every supported platform and Python version, and writes the packages to
 `dist/blender`. See `extensions/blender/README.md` for more options.
-
-## Current development checkout
-
-Core and bindings advertise `3.0.0.dev0`. Resolve the local projects together:
-
-```bash
-python -m pip install -e ../compas.remove-future-fix -e ".[dev,docs]"
-```
-
-Use the Python executable belonging to the intended environment. For coordinated
-profiles and candidate wheel qualification, see the sibling framework repository's
-`docs/development.md`. Release installs require publishing the candidate versions.
-
-```bash
-invoke test
-invoke lint
-invoke build
-invoke docs
-```
-
-Host tests skip outside the application. Run `tests/test_compas3.py` inside the
-host to validate drawing and geometry integration. The Blender extension
-still requires clean-install validation; see `TODO.md`.
-Do not substitute similarly named packages for the application's APIs.
