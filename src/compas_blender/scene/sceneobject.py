@@ -214,8 +214,6 @@ class BlenderSceneObject:
         ----------
         name : str
             The name of the collection.
-        parent : bpy.types.Collection, optional
-            A parent collection.
 
         Returns
         -------
